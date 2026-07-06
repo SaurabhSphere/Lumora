@@ -1,0 +1,270 @@
+.flip-card-wrapper {
+  position: relative;
+  width: 140px;
+  height: 200px;
+  border-radius: 12px;
+  background-color: var(--card-bg-color);
+  box-shadow: 0 10px 25px var(--card-shadow-color);
+  user-select: none;
+  perspective: 400px;
+}
+
+/* Make it responsive for smaller displays */
+@media (max-width: 640px) {
+  .flip-card-wrapper {
+    width: 80px;
+    height: 120px;
+    border-radius: 8px;
+  }
+}
+
+.flip-card-half {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 50%;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: var(--card-bg-color);
+  clip-path: inset(0 0 0 0);
+}
+
+.flip-card-top-half {
+  top: 0;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+  align-items: flex-end;
+  border-bottom: 0.5px solid var(--divider-color);
+}
+
+.flip-card-bottom-half {
+  bottom: 0;
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+  align-items: flex-start;
+  border-top: 0.5px solid var(--divider-color);
+}
+
+@media (max-width: 640px) {
+  .flip-card-top-half {
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+  }
+  .flip-card-bottom-half {
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+  }
+}
+
+.flip-card-text {
+  font-family: var(--font-clock);
+  font-weight: 700;
+  font-size: 140px;
+  line-height: 1;
+  color: var(--text-primary-color);
+  text-shadow: var(--glow-effect);
+}
+
+@media (max-width: 640px) {
+  .flip-card-text {
+    font-size: 80px;
+  }
+}
+
+.flip-card-top-half .flip-card-text {
+  transform: translateY(50%);
+}
+
+.flip-card-bottom-half .flip-card-text {
+  transform: translateY(-50%);
+}
+
+.flip-panel-animating {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 50%;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  background-color: var(--card-bg-color);
+  backface-visibility: hidden;
+  clip-path: inset(0 0 0 0);
+}
+
+.flip-panel-top-animating {
+  top: 0;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+  align-items: flex-end;
+  border-bottom: 0.5px solid var(--divider-color);
+  transform-origin: bottom center;
+}
+
+.flip-panel-bottom-animating {
+  bottom: 0;
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+  align-items: flex-start;
+  border-top: 0.5px solid var(--divider-color);
+  transform-origin: top center;
+  transform: rotateX(90deg);
+}
+
+@media (max-width: 640px) {
+  .flip-panel-top-animating {
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+  }
+  .flip-panel-bottom-animating {
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+  }
+}
+
+.flip-panel-top-animating .flip-card-text {
+  transform: translateY(50%);
+}
+
+.flip-panel-bottom-animating .flip-card-text {
+  transform: translateY(-50%);
+}
+
+/* Keyframes */
+@keyframes flip-down-top {
+  0% {
+    transform: rotateX(0deg);
+  }
+  100% {
+    transform: rotateX(-90deg);
+  }
+}
+
+@keyframes flip-down-bottom {
+  0% {
+    transform: rotateX(90deg);
+  }
+  100% {
+    transform: rotateX(0deg);
+  }
+}
+
+.animate-flip-top {
+  animation: flip-down-top 0.3s ease-in forwards;
+}
+
+.animate-flip-bottom {
+  animation: flip-down-bottom 0.3s 0.3s ease-out forwards;
+}
+
+/* Small flip card variant styles */
+.flip-card-wrapper.small {
+  width: 90px;
+  height: 130px;
+  border-radius: 8px;
+}
+
+.flip-card-wrapper.small .flip-card-text {
+  font-size: 90px;
+}
+
+.flip-card-wrapper.small .flip-card-top-half,
+.flip-card-wrapper.small .flip-panel-top-animating {
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+}
+
+.flip-card-wrapper.small .flip-card-bottom-half,
+.flip-card-wrapper.small .flip-panel-bottom-animating {
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+}
+
+.flip-card-wrapper.small .animate-flip-top {
+  animation: flip-down-top 0.2s ease-in forwards;
+}
+
+.flip-card-wrapper.small .animate-flip-bottom {
+  animation: flip-down-bottom 0.2s 0.2s ease-out forwards;
+}
+
+@media (max-width: 640px) {
+  .flip-card-wrapper.small {
+    width: 50px;
+    height: 75px;
+    border-radius: 5px;
+  }
+  .flip-card-wrapper.small .flip-card-text {
+    font-size: 50px;
+  }
+  .flip-card-wrapper.small .flip-card-top-half,
+  .flip-card-wrapper.small .flip-panel-top-animating {
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+  }
+  .flip-card-wrapper.small .flip-card-bottom-half,
+  .flip-card-wrapper.small .flip-panel-bottom-animating {
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
+  }
+}
+
+/* Custom Clock Sizing Overrides */
+.size-small .flip-card-wrapper {
+  width: 90px !important;
+  height: 130px !important;
+  border-radius: 8px !important;
+}
+.size-small .flip-card-text {
+  font-size: 90px !important;
+}
+.size-small .flip-card-top-half,
+.size-small .flip-panel-top-animating {
+  border-top-left-radius: 8px !important;
+  border-top-right-radius: 8px !important;
+}
+.size-small .flip-card-bottom-half,
+.size-small .flip-panel-bottom-animating {
+  border-bottom-left-radius: 8px !important;
+  border-bottom-right-radius: 8px !important;
+}
+
+.size-medium .flip-card-wrapper {
+  width: 140px !important;
+  height: 200px !important;
+  border-radius: 12px !important;
+}
+.size-medium .flip-card-text {
+  font-size: 140px !important;
+}
+.size-medium .flip-card-top-half,
+.size-medium .flip-panel-top-animating {
+  border-top-left-radius: 12px !important;
+  border-top-right-radius: 12px !important;
+}
+.size-medium .flip-card-bottom-half,
+.size-medium .flip-panel-bottom-animating {
+  border-bottom-left-radius: 12px !important;
+  border-bottom-right-radius: 12px !important;
+}
+
+.size-large .flip-card-wrapper {
+  width: 180px !important;
+  height: 260px !important;
+  border-radius: 16px !important;
+}
+.size-large .flip-card-text {
+  font-size: 180px !important;
+}
+.size-large .flip-card-top-half,
+.size-large .flip-panel-top-animating {
+  border-top-left-radius: 16px !important;
+  border-top-right-radius: 16px !important;
+}
+.size-large .flip-card-bottom-half,
+.size-large .flip-panel-bottom-animating {
+  border-bottom-left-radius: 16px !important;
+  border-bottom-right-radius: 16px !important;
+}

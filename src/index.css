@@ -1,0 +1,143 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Roboto+Mono:wght@400;700&family=Orbitron:wght@400;700;900&display=swap');
+
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Roboto Mono', monospace;
+  --font-clock: 'Roboto Mono', 'JetBrains Mono', monospace;
+  --font-cyber: 'Orbitron', monospace;
+
+  /* Theme variables mapped to CSS custom properties */
+  --bg-color: var(--bg);
+  --card-bg-color: var(--card-bg);
+  --card-shadow-color: var(--card-shadow);
+  --text-primary-color: var(--text-primary);
+  --text-secondary-color: var(--text-secondary);
+  --divider-color: var(--divider);
+  --accent-color: var(--accent);
+  --glow-effect: var(--glow, none);
+  --blur-effect: var(--blur, none);
+}
+
+/* Theme Classes definitions */
+.theme-classic {
+  --bg: #0a0a0a;
+  --card-bg: #1a1a2e;
+  --card-shadow: #0d0d1a;
+  --text-primary: #f0f0f0;
+  --text-secondary: #888888;
+  --divider: #2a2a3e;
+  --accent: #ffffff;
+}
+
+.theme-oled {
+  --bg: #000000;
+  --card-bg: #111111;
+  --card-shadow: #000000;
+  --text-primary: #dedede;
+  --text-secondary: #666666;
+  --divider: #1f1f1f;
+  --accent: #4fc3f7;
+}
+
+.theme-retro {
+  --bg: #f5f0e1;
+  --card-bg: #e8dcc8;
+  --card-shadow: rgba(60, 40, 20, 0.1);
+  --text-primary: #3e3529;
+  --text-secondary: #7a6f5f;
+  --divider: #d4c4a8;
+  --accent: #8b6914;
+}
+
+.theme-minimal {
+  --bg: #f8f9fa;
+  --card-bg: #ffffff;
+  --card-shadow: rgba(0, 0, 0, 0.05);
+  --text-primary: #212529;
+  --text-secondary: #6c757d;
+  --divider: #dee2e6;
+  --accent: #0d6efd;
+}
+
+.theme-cyberpunk {
+  --bg: #0d0221;
+  --card-bg: #150535;
+  --card-shadow: rgba(5, 217, 232, 0.2);
+  --text-primary: #ff2a6d;
+  --text-secondary: #d1f7ff;
+  --divider: #21262d;
+  --accent: #05d9e8;
+  --glow: 0 0 20px #ff2a6d;
+}
+
+.theme-appletv {
+  --bg: #0c0f1d;
+  --card-bg: rgba(0, 0, 0, 0.4);
+  --card-shadow: rgba(0, 0, 0, 0.3);
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.7);
+  --divider: rgba(255, 255, 255, 0.15);
+  --accent: #0a84ff;
+  --blur: blur(20px);
+}
+
+/* Global utility classes */
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background-color: var(--bg-color);
+  color: var(--text-primary-color);
+  font-family: var(--font-sans);
+  transition: background-color 0.5s ease, color 0.5s ease;
+}
+
+/* Glassmorphism class */
+.glass {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.24);
+}
+
+.glass-dark {
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+/* 3D Flip Card animations & setup */
+.flip-card-container {
+  perspective: 1000px;
+}
+
+.flip-card-top, .flip-card-bottom {
+  backface-visibility: hidden;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+.animate-shake {
+  animation: shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+/* Pulse animation for clock colon */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.animate-pulse-slow {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}

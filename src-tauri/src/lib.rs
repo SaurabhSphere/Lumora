@@ -67,12 +67,18 @@ pub fn run() {
                 })
                 .build(app)?;
 
+            // Spawn floating launcher on startup
+            let _ = commands::window::create_launcher_window(app.handle().clone());
+
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             commands::capture::capture_screen,
             commands::window::lock_app,
             commands::window::unlock_app,
+            commands::window::set_capture_protection,
+            commands::window::create_launcher_window,
+            commands::window::exit_app,
             commands::auth::rust_hash_password,
             commands::auth::rust_verify_password,
             commands::auth::rust_hash_security_answer,

@@ -1,17 +1,29 @@
 import React, { useState, useEffect } from "react";
 import { useTime } from "../hooks/useTime";
 import { useTheme } from "../hooks/useTheme";
-import { THEMES } from "../themes";
+import { THEMES, ThemeName } from "../themes";
 import { Greeting } from "../components/FlipClock/Greeting";
 import { FlipClock } from "../components/FlipClock/FlipClock";
+import { DigitalClock } from "../components/FlipClock/DigitalClock";
+import { AnalogClock } from "../components/FlipClock/AnalogClock";
+import { MinimalClock } from "../components/FlipClock/MinimalClock";
+import { HolographicClock } from "../components/FlipClock/HolographicClock";
 import { DateDisplay } from "../components/FlipClock/DateDisplay";
 import { PinInput } from "../components/Auth/PinInput";
 import { PasswordInput } from "../components/Auth/PasswordInput";
 import { ForgotPassword } from "../components/Auth/ForgotPassword";
 import { WindowsHelloPrompt } from "../components/Auth/WindowsHelloPrompt";
 import { AmbientBackground } from "../components/Background/AmbientBackground";
+import { WeatherWidget } from "../components/Widgets/WeatherWidget";
+import { CalendarWidget } from "../components/Widgets/CalendarWidget";
+import { BatteryWidget } from "../components/Widgets/BatteryWidget";
+import { QuoteWidget } from "../components/Widgets/QuoteWidget";
+import { SpotifyWidget } from "../components/Widgets/SpotifyWidget";
+import { PomodoroWidget } from "../components/Widgets/PomodoroWidget";
 import { getDb, getSetting } from "../utils/db";
 import { verifyPassword } from "../utils/authService";
+import { getDynamicTheme } from "../utils/dynamicTheme";
+import { audioService } from "../utils/audioService";
 import { invoke } from "@tauri-apps/api/core";
 
 interface LockScreenProps {
@@ -26,16 +38,26 @@ export const LockScreen: React.FC<LockScreenProps> = ({
   onOpenSetup 
 }) => {
   const [is24Hour, setIs24Hour] = useState(false);
-  const { hours, minutes, seconds, day, month, date, greeting } = useTime(is24Hour);
+  const { hours, minutes, seconds, period, day, month, date, greeting } = useTime(is24Hour);
   const { theme, setTheme } = useTheme();
   
+  const [resolvedTheme, setResolvedTheme] = useState<ThemeName>(theme);
   const [showThemeSelector, setShowThemeSelector] = useState(false);
   const [authState, setAuthState] = useState<"clock" | "input" | "forgot">("clock");
   const [authMode, setAuthMode] = useState<"pin" | "password">("pin");
   const [savedHash, setSavedHash] = useState("");
   const [showSeconds, setShowSeconds] = useState(true);
   const [clockSize, setClockSize] = useState("auto");
+  const [clockStyle, setClockStyle] = useState("flip");
   const [credLength, setCredLength] = useState(6);
+
+  // Widget Toggles
+  const [showWeather, setShowWeather] = useState(true);
+  const [showCalendar, setShowCalendar] = useState(true);
+  const [showBattery, setShowBattery] = useState(true);
+  const [showQuotes, setShowQuotes] = useState(true);
+  const [showSpotify, setShowSpotify] = useState(false);
+  const [showPomodoro, setShowPomodoro] = useState(false);
 
   // Load settings
   useEffect(() => {
@@ -49,11 +71,62 @@ export const LockScreen: React.FC<LockScreenProps> = ({
       const szVal = await getSetting("clock_size", "auto");
       setClockSize(szVal);
 
+      const styleVal = await getSetting("clock_style", "flip");
+      setClockStyle(styleVal);
+
       const lenVal = await getSetting("pin_length", "6");
       setCredLength(parseInt(lenVal, 10) || 6);
+
+      const audioVal = await getSetting("ambient_audio", "false");
+      audioService.setMute(audioVal !== "true");
+
+      // Widget settings
+      const wWeather = await getSetting("widget_weather", "true");
+      setShowWeather(wWeather === "true");
+
+      const wCalendar = await getSetting("widget_calendar", "true");
+      setShowCalendar(wCalendar === "true");
+
+      const wBattery = await getSetting("widget_battery", "true");
+      setShowBattery(wBattery === "true");
+
+      const wQuotes = await getSetting("widget_quotes", "true");
+      setShowQuotes(wQuotes === "true");
+
+      const wSpotify = await getSetting("widget_spotify", "false");
+      setShowSpotify(wSpotify === "true");
+
+      const wPomodoro = await getSetting("widget_pomodoro", "false");
+      setShowPomodoro(wPomodoro === "true");
     };
     loadSettings();
   }, [authState]); // Reload when returning to clock face
+
+  // Resolve dynamic theme
+  useEffect(() => {
+    const resolveActiveTheme = async () => {
+      if (theme === "dynamic") {
+        const hrInt = parseInt(hours, 10) || new Date().getHours();
+        const activeTheme = await getDynamicTheme({ hours: hrInt });
+        setResolvedTheme(activeTheme);
+      } else {
+        setResolvedTheme(theme);
+      }
+    };
+    resolveActiveTheme();
+  }, [theme, hours]);
+
+  // Audio playback management
+  useEffect(() => {
+    if (authState === "clock") {
+      audioService.playThemeAudio(resolvedTheme);
+    } else {
+      audioService.stop();
+    }
+    return () => {
+      audioService.stop();
+    };
+  }, [resolvedTheme, authState]);
 
   // Check registration and credential modes
   useEffect(() => {
@@ -65,7 +138,6 @@ export const LockScreen: React.FC<LockScreenProps> = ({
         );
 
         if (users.length === 0) {
-          // No user registered, redirect to setup wizard
           onOpenSetup();
         } else {
           setAuthMode(users[0].auth_mode as "pin" | "password");
@@ -105,7 +177,6 @@ export const LockScreen: React.FC<LockScreenProps> = ({
   };
 
   const handleSuccess = async () => {
-    // Unlock the desktop (dismiss Tauri overlays)
     try {
       await invoke("unlock_app");
       setAuthState("clock");
@@ -117,7 +188,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({
 
   return (
     <div className="relative w-full h-full flex flex-col items-center justify-between py-12 px-6 overflow-hidden select-none">
-      <AmbientBackground theme={theme} />
+      <AmbientBackground theme={resolvedTheme} />
       
       {/* Top Bar / Actions */}
       <div className="w-full max-w-6xl flex justify-between items-center z-10">
@@ -144,11 +215,11 @@ export const LockScreen: React.FC<LockScreenProps> = ({
         </div>
       </div>
 
-      {/* Floating Theme Selector */}
+      {/* Floating Theme Selector (Scrollable Theme Gallery Preview) */}
       {showThemeSelector && (
-        <div className="absolute top-24 right-6 glass p-4 rounded-xl flex flex-col gap-2 z-20 w-48">
+        <div className="absolute top-24 right-6 glass p-4 rounded-xl flex flex-col gap-2 z-20 w-52 max-h-[70vh] overflow-y-auto scrollbar-thin">
           <h4 className="text-xs uppercase tracking-wider text-[var(--text-secondary)] mb-2 border-b border-[var(--divider)] pb-1">
-            Choose Theme
+            Theme Gallery
           </h4>
           {Object.values(THEMES).map((t) => (
             <button
@@ -157,13 +228,14 @@ export const LockScreen: React.FC<LockScreenProps> = ({
                 setTheme(t.name);
                 setShowThemeSelector(false);
               }}
-              className={`text-left text-sm py-1.5 px-2.5 rounded-lg transition-colors cursor-pointer ${
+              className={`text-left text-xs py-1.5 px-2 rounded-lg transition-colors cursor-pointer flex justify-between items-center ${
                 theme === t.name 
                   ? "bg-[var(--accent)] text-[var(--bg)] font-medium" 
                   : "text-[var(--text-primary)] hover:bg-[rgba(255,255,255,0.05)]"
               }`}
             >
-              {t.displayName}
+              <span>{t.displayName}</span>
+              <span className="text-[9px] opacity-60 uppercase tracking-widest">{t.category}</span>
             </button>
           ))}
         </div>
@@ -173,9 +245,25 @@ export const LockScreen: React.FC<LockScreenProps> = ({
       {authState === "clock" && (
         <div className="flex flex-col items-center justify-center flex-grow gap-8 z-10 cursor-pointer animate-fade-in w-full">
           <Greeting greeting={greeting} name={displayName} />
+          
           <div className={`size-${clockSize}`}>
-            <FlipClock hours={hours} minutes={minutes} seconds={seconds} showSeconds={showSeconds} />
+            {clockStyle === "digital" && (
+              <DigitalClock hours={hours} minutes={minutes} seconds={seconds} period={is24Hour ? "" : period} showSeconds={showSeconds} />
+            )}
+            {clockStyle === "analog" && (
+              <AnalogClock hours={hours} minutes={minutes} seconds={seconds} showSeconds={showSeconds} />
+            )}
+            {clockStyle === "minimal" && (
+              <MinimalClock hours={hours} minutes={minutes} seconds={seconds} period={is24Hour ? "" : period} showSeconds={showSeconds} />
+            )}
+            {clockStyle === "holographic" && (
+              <HolographicClock hours={hours} minutes={minutes} seconds={seconds} period={is24Hour ? "" : period} showSeconds={showSeconds} />
+            )}
+            {clockStyle === "flip" && (
+              <FlipClock hours={hours} minutes={minutes} seconds={seconds} period={is24Hour ? "" : period} showSeconds={showSeconds} />
+            )}
           </div>
+
           <DateDisplay day={day} month={month} date={date} />
         </div>
       )}
@@ -229,14 +317,17 @@ export const LockScreen: React.FC<LockScreenProps> = ({
         </div>
       )}
 
-      {/* Unlock Instructions */}
-      <div className="w-full max-w-lg flex flex-col items-center gap-4 z-10 h-8">
-        {authState === "clock" && (
-          <p className="text-xs text-[var(--text-secondary)] tracking-widest uppercase animate-pulse mt-2">
-            Press any key or click to unlock
-          </p>
-        )}
-      </div>
+      {/* Bottom Widgets Bar */}
+      {authState === "clock" && (
+        <div className="w-full max-w-6xl flex flex-wrap justify-center items-center gap-4 z-10 mt-6 pb-6">
+          {showWeather && <WeatherWidget />}
+          {showCalendar && <CalendarWidget />}
+          {showBattery && <BatteryWidget />}
+          {showSpotify && <SpotifyWidget />}
+          {showPomodoro && <PomodoroWidget />}
+          {showQuotes && <QuoteWidget />}
+        </div>
+      )}
     </div>
   );
 };

@@ -34,5 +34,7 @@ windows = { version = "0.58", features = [
     "Security_Credentials_UI",
     "Win32_System_WinRT", 
     "Win32_Foundation",
-    "Foundation"
+    "Foundation",
+    "Win32_System_Power",
+    "Win32_UI_WindowsAndMessaging"
 ] }

@@ -5,6 +5,7 @@ interface FlipClockProps {
   hours: string;   // e.g. "11"
   minutes: string; // e.g. "47"
   seconds?: string; // e.g. "30"
+  period?: string; // e.g. "AM" or "PM" or ""
   showSeconds?: boolean;
 }
 
@@ -12,6 +13,7 @@ export const FlipClock: React.FC<FlipClockProps> = ({
   hours, 
   minutes, 
   seconds = "00", 
+  period = "",
   showSeconds = false 
 }) => {
   const h1 = hours.charAt(0);
@@ -25,7 +27,7 @@ export const FlipClock: React.FC<FlipClockProps> = ({
     <div className="flex items-center justify-center gap-2 sm:gap-4 md:gap-6">
       {/* Hours Group */}
       <div className="flex gap-1.5 sm:gap-3">
-        <FlipCard digit={h1} small={showSeconds} />
+        <FlipCard digit={h1} small={showSeconds} indicator={period} />
         <FlipCard digit={h2} small={showSeconds} />
       </div>
 
@@ -52,7 +54,7 @@ export const FlipClock: React.FC<FlipClockProps> = ({
 
           <div className="flex gap-1.5 sm:gap-3">
             <FlipCard digit={s1} small={true} />
-            <FlipCard digit={s2} small={true} />
+            <FlipCard digit={s2} small={true} animate={false} />
           </div>
         </>
       )}

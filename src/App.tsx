@@ -4,6 +4,7 @@ import { LockScreen } from "./pages/LockScreen";
 import { SetupWizard } from "./pages/SetupWizard";
 import { Settings } from "./pages/Settings";
 import { DefaultAuthScreen } from "./pages/DefaultAuthScreen";
+import { FloatingLauncher } from "./pages/FloatingLauncher";
 import { Store } from "@tauri-apps/plugin-store";
 
 let store: Store | null = null;
@@ -17,8 +18,22 @@ const initStore = async () => {
 };
 
 function AppContent() {
+  const [windowLabel, setWindowLabel] = useState("main");
   const [page, setPage] = useState<"lock" | "setup" | "settings" | "default-auth">("lock");
   const [displayName, setDisplayName] = useState<string>("Saurabh");
+
+  // Determine window label on mount
+  useEffect(() => {
+    const getLabel = async () => {
+      try {
+        const { getCurrentWindow } = await import("@tauri-apps/api/window");
+        setWindowLabel(getCurrentWindow().label);
+      } catch (e) {
+        console.warn("Failed to get window label, defaulting to main", e);
+      }
+    };
+    getLabel();
+  }, []);
 
   // Load user name on startup
   useEffect(() => {
@@ -56,6 +71,11 @@ function AppContent() {
       }
     }
   };
+
+  // If this window is the floating launcher, render its page layout
+  if (windowLabel === "launcher") {
+    return <FloatingLauncher />;
+  }
 
   return (
     <div className="w-full h-full">

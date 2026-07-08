@@ -2,36 +2,7 @@
 
 > A modern, aesthetic, fullscreen flip-clock lock screen experience for Windows built with **Tauri v2 + React + TypeScript + TailwindCSS v4 + Framer Motion**.
 
-<div align="center">
-
-[![Download Lumora](https://img.shields.io/badge/Download-Lumora_v1.2.0_Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/SaurabhSphere/Lumora/releases/latest)
-[![GitHub release](https://img.shields.io/github/v/release/SaurabhSphere/Lumora?style=for-the-badge&color=24292e)](https://github.com/SaurabhSphere/Lumora/releases/latest)
-[![License](https://img.shields.io/badge/license-MIT-green?style=for-the-badge)](LICENSE)
-
-</div>
-
 Lumora provides a beautiful, immersive, and customizable "pseudo lock screen" overlay. Instead of replacing the Windows secure lock screen, it creates an elegant fullscreen display with a retro flip clock interface, security authentication, and productivity widgets.
-
----
-
-## 🚀 Download & Installation
-
-### Direct Installer Link
-You can download the compiled production installer (`.exe`) directly from the latest release button above or via:
-👉 **[Download Lumora Latest Release](https://github.com/SaurabhSphere/Lumora/releases/latest)**
-
-### How to Upload Build Bundles to GitHub Releases
-If you have built a new release of the application locally:
-1. Compile the production installer:
-   ```bash
-   npm run tauri build
-   ```
-2. Navigate to your repository page: `https://github.com/SaurabhSphere/Lumora`.
-3. Click on **Releases** -> **Draft a new release**.
-4. Set the tag version (e.g. `v1.2.0`) and title.
-5. Drag and drop the compiled setup executable from the build folder into the release attachments box:
-   - File Path: `src-tauri/target/release/bundle/nsis/e-saurabhlumora_0.1.0_x64-setup.exe`
-6. Click **Publish Release** to make the download buttons active.
 
 ---
 
@@ -41,15 +12,8 @@ If you have built a new release of the application locally:
 * **Global Activation Hotkey**: Press `Ctrl + Alt + L` from anywhere to trigger the overlay instantly.
 * **Secure Authentication**: PIN or Password lock modes backed by **Argon2id** password hashing and **AES-256-GCM** local database encryption.
 * **Emergency Recovery**: Verification questions combined with emergency recovery codes (`XXXX-XXXX-XXXX-XXXX`) for password recovery.
-* **Five Clock Face Styles**:
-  - **Flip Clock**: Retro mechanical animated card flaps.
-  - **Digital Clock**: Clean, bold digital segments with seconds indicator.
-  - **Analog Clock**: Minimalist face with revolving hour/minute/second hands.
-  - **Minimal Clock**: Extralight spacious text clock layout.
-  - **Holographic Clock**: Sci-Fi blue HUD display with projection guidelines and rotating circles.
-* **Ambient Soundscapes**: Built-in audio loop engines (Rainy Window, Ocean Waves, Crackling Fireplace).
-* **Widgets Grid**: Optional on-screen widgets including Weather forecast, Calendar, Battery status, Spotify media player, Pomodoro timer, and Daily quotes.
-* **Custom Floating Launcher**: An always-on circular overlay widget that remains visible on the desktop, expands to custom action panels on hover, docks magnetically to monitor edges, and respects Screen Capture Privacy rules.
+* **Glanceable Widgets**: Real-time system battery status, network connectivity indicators, weather forecast, calendar events tracker, active music controller, and daily inspirational quotes.
+* **Ambient Themes**: Choose from Fliqlo Classic, OLED Dark, Retro Beige, Minimal White, Cyberpunk Neon, and Apple TV Ambient (with floating liquid gradient blobs).
 * **Multi-Monitor Support**: Spawns lock screen overlays across all connected displays.
 * **Windows Hello Integration**: Lock screen unlocks instantly with face or fingerprint consent verifiers.
 
@@ -83,7 +47,6 @@ If you have built a new release of the application locally:
 │                          │
 │ • LockWorkStation()      │
 │ • UserConsentVerifier    │
-│ • DisplayAffinity API    │
 └──────────────────────────┘
 ```
 
@@ -98,7 +61,7 @@ If you have built a new release of the application locally:
 
 ---
 
-## 🚀 Local Development Setup
+## 🚀 Setup & Installation
 
 ### Prerequisites
 
@@ -109,7 +72,7 @@ Make sure you have the following installed on your machine:
    - Download Visual Studio Installer.
    - Choose "Desktop development with C++" and complete the installation.
 
-### Running Dev
+### Local Development
 
 1. **Clone the repository**:
    ```bash
@@ -126,6 +89,21 @@ Make sure you have the following installed on your machine:
    ```bash
    npm run tauri dev
    ```
+
+---
+
+## 📦 Building for Production
+
+To compile and package the application into a production-ready Windows installer:
+
+1. **Build the production bundle**:
+   ```bash
+   npm run tauri build
+   ```
+
+2. **Retrieve Installer**:
+   Once the build completes successfully, you will find the `.exe` installer under:
+   `src-tauri/target/release/bundle/nsis/e-saurabhlumora_0.1.0_x64-setup.exe`
 
 ---
 

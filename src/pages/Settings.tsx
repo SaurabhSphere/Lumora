@@ -5,8 +5,6 @@ import { getSetting, setSetting, getDb } from "../utils/db";
 import { verifyPassword, hashPassword } from "../utils/authService";
 import { PinInput } from "../components/Auth/PinInput";
 import { PasswordInput } from "../components/Auth/PasswordInput";
-import { invoke } from "@tauri-apps/api/core";
-import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 
 interface SettingsProps {
   displayName: string;
@@ -28,7 +26,7 @@ export const Settings: React.FC<SettingsProps> = ({
   const [dbLoading, setDbLoading] = useState(true);
 
   // Active Tab State
-  const [activeTab, setActiveTab] = useState<"profile" | "themes" | "clock" | "widgets" | "launcher">("profile");
+  const [activeTab, setActiveTab] = useState<"profile" | "themes" | "clock" | "widgets">("profile");
 
   // Settings State
   const [showSeconds, setShowSeconds] = useState(true);
@@ -44,12 +42,6 @@ export const Settings: React.FC<SettingsProps> = ({
   const [widgetSpotify, setWidgetSpotify] = useState(false);
   const [widgetPomodoro, setWidgetPomodoro] = useState(false);
   const [widgetQuotes, setWidgetQuotes] = useState(true);
-
-  // Launcher settings
-  const [launcherEnabled, setLauncherEnabled] = useState(true);
-  const [launcherSize, setLauncherSize] = useState(48);
-  const [launcherOpacity, setLauncherOpacity] = useState(50);
-  const [launcherPrivacy, setLauncherPrivacy] = useState(false);
 
   // Change Credentials State
   const [showChangeCreds, setShowChangeCreds] = useState(false);
@@ -110,19 +102,6 @@ export const Settings: React.FC<SettingsProps> = ({
         const wQuotes = await getSetting("widget_quotes", "true");
         setWidgetQuotes(wQuotes === "true");
 
-        // Launcher values
-        const lEnabled = await getSetting("launcher_enabled", "true");
-        setLauncherEnabled(lEnabled === "true");
-
-        const lSize = await getSetting("launcher_size", "48");
-        setLauncherSize(parseInt(lSize, 10) || 48);
-
-        const lOpacity = await getSetting("launcher_opacity", "50");
-        setLauncherOpacity(parseInt(lOpacity, 10) || 50);
-
-        const lPrivacy = await getSetting("launcher_privacy", "false");
-        setLauncherPrivacy(lPrivacy === "true");
-
         setDbLoading(false);
       } catch (err) {
         console.error("Failed to load settings data", err);
@@ -173,50 +152,6 @@ export const Settings: React.FC<SettingsProps> = ({
   const handleToggleWidget = async (key: string, value: boolean, setter: (val: boolean) => void) => {
     setter(value);
     await setSetting(key, value ? "true" : "false");
-  };
-
-  const handleToggleLauncher = async (checked: boolean) => {
-    setLauncherEnabled(checked);
-    await setSetting("launcher_enabled", checked ? "true" : "false");
-    try {
-      const launcher = await WebviewWindow.getByLabel("launcher");
-      if (checked) {
-        if (launcher) {
-          await launcher.show();
-        } else {
-          await invoke("create_launcher_window");
-        }
-      } else {
-        if (launcher) {
-          await launcher.hide();
-        }
-      }
-    } catch (e) {
-      console.warn(e);
-    }
-  };
-
-  const handleChangeLauncherSize = async (size: number) => {
-    setLauncherSize(size);
-    await setSetting("launcher_size", size.toString());
-  };
-
-  const handleChangeLauncherOpacity = async (opacity: number) => {
-    setLauncherOpacity(opacity);
-    await setSetting("launcher_opacity", opacity.toString());
-  };
-
-  const handleToggleLauncherPrivacy = async (checked: boolean) => {
-    setLauncherPrivacy(checked);
-    await setSetting("launcher_privacy", checked ? "true" : "false");
-    try {
-      const launcher = await WebviewWindow.getByLabel("launcher");
-      if (launcher) {
-        await invoke("set_capture_protection", { window: launcher, protect: checked });
-      }
-    } catch (e) {
-      console.warn(e);
-    }
   };
 
   const handleUpdateCredentials = async (e: React.FormEvent) => {
@@ -298,7 +233,7 @@ export const Settings: React.FC<SettingsProps> = ({
 
         {/* Tab Navigation */}
         <div className="flex border-b border-[var(--divider)] gap-4 pb-2 text-xs uppercase tracking-widest font-semibold text-[var(--text-secondary)]">
-          {(["profile", "themes", "clock", "widgets", "launcher"] as const).map((tab) => (
+          {(["profile", "themes", "clock", "widgets"] as const).map((tab) => (
             <button
               key={tab}
               onClick={() => {
@@ -312,9 +247,7 @@ export const Settings: React.FC<SettingsProps> = ({
                   : "hover:text-[var(--text-primary)]"
               }`}
             >
-              <span>
-                {tab === "widgets" ? "Widgets & Audio" : tab === "profile" ? "Security" : tab === "launcher" ? "Floating Launcher" : tab}
-              </span>
+              <span>{tab === "widgets" ? "Widgets & Audio" : tab === "profile" ? "Security" : tab}</span>
               {activeTab === tab && (
                 <div className="absolute -bottom-[9px] left-0 right-0 h-0.5 bg-[var(--accent)]" />
               )}
@@ -690,73 +623,6 @@ export const Settings: React.FC<SettingsProps> = ({
                   </label>
                 </div>
               </div>
-            </div>
-          )}
-
-          {/* Tab 5: Floating Launcher */}
-          {activeTab === "launcher" && (
-            <div className="flex flex-col gap-4 animate-fade-in text-white text-xs">
-              {/* Enable Launcher */}
-              <label className="flex items-center justify-between text-xs text-[var(--text-secondary)] font-medium bg-[rgba(255,255,255,0.03)] border border-[var(--divider)] rounded-xl py-3.5 px-4 cursor-pointer select-none">
-                <span>Enable Floating Launcher</span>
-                <input
-                  type="checkbox"
-                  checked={launcherEnabled}
-                  onChange={(e) => handleToggleLauncher(e.target.checked)}
-                  className="w-4 h-4 cursor-pointer accent-[var(--accent)]"
-                />
-              </label>
-
-              {launcherEnabled && (
-                <>
-                  {/* Size buttons */}
-                  <div className="flex flex-col gap-1.5 mt-1">
-                    <label className="text-xs text-[var(--text-secondary)]">Launcher Button Size</label>
-                    <div className="grid grid-cols-5 gap-2">
-                      {[32, 40, 48, 56, 64].map((sz) => (
-                        <button
-                          key={sz}
-                          onClick={() => handleChangeLauncherSize(sz)}
-                          className={`text-center text-xs py-2 rounded-lg border transition-all cursor-pointer ${
-                            launcherSize === sz
-                              ? "border-[var(--accent)] bg-[rgba(255,255,255,0.05)] font-semibold text-[var(--text-primary)]"
-                              : "border-[var(--divider)] text-[var(--text-secondary)] hover:text-white"
-                          }`}
-                        >
-                          {sz}px
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Opacity slider */}
-                  <div className="flex flex-col gap-1.5 mt-2">
-                    <div className="flex justify-between text-xs text-[var(--text-secondary)]">
-                      <span>Idle Opacity</span>
-                      <span className="font-bold text-[var(--text-primary)]">{launcherOpacity}%</span>
-                    </div>
-                    <input
-                      type="range"
-                      min={10}
-                      max={100}
-                      value={launcherOpacity}
-                      onChange={(e) => handleChangeLauncherOpacity(parseInt(e.target.value, 10))}
-                      className="w-full cursor-pointer accent-[var(--accent)]"
-                    />
-                  </div>
-
-                  {/* Privacy checkbox */}
-                  <label className="flex items-center justify-between text-xs text-[var(--text-secondary)] font-medium bg-[rgba(255,255,255,0.03)] border border-[var(--divider)] rounded-xl py-3.5 px-4 cursor-pointer select-none mt-2">
-                    <span>Screen Capture Protection (Privacy)</span>
-                    <input
-                      type="checkbox"
-                      checked={launcherPrivacy}
-                      onChange={(e) => handleToggleLauncherPrivacy(e.target.checked)}
-                      className="w-4 h-4 cursor-pointer accent-[var(--accent)]"
-                    />
-                  </label>
-                </>
-              )}
             </div>
           )}
 

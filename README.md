@@ -19,6 +19,15 @@ Lumora provides a beautiful, immersive, and customizable "pseudo lock screen" ov
 
 ---
 
+## ⬇️ Download
+
+Download the latest **[v1.2.0 Pre-release](https://github.com/SaurabhSphere/Lumora/releases/tag/v1.2.0)** directly from the GitHub Releases page.
+
+- **Windows Installer**: `e-saurabhlumora_0.1.0_x64-setup.exe`
+- **Windows MSI**: `e-saurabhlumora_0.1.0_x64_en-US.msi`
+
+---
+
 ## 🏗️ Architecture
 
 ```

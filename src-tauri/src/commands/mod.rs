@@ -6,3 +6,5 @@ pub mod media;
 pub mod system;
 pub mod windows_hello;
 pub mod autolock;
+pub mod widget;
+pub mod keyboard_hook;

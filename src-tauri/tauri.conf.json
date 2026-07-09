@@ -12,16 +12,28 @@
   "app": {
     "windows": [
       {
-        "title": "Lumora Launcher",
+        "title": "Lumora",
+        "width": 800,
+        "height": 600,
+        "decorations": false,
+        "visible": false,
+        "skipTaskbar": true
+      },
+      {
+        "label": "widget",
+        "title": "Lumora Widget",
+        "url": "index.html?page=widget",
         "width": 64,
         "height": 64,
-        "transparent": true,
         "decorations": false,
-        "visible": true,
+        "transparent": true,
+        "shadow": false,
         "alwaysOnTop": true,
         "skipTaskbar": true,
         "resizable": false,
-        "shadow": false
+        "visible": false,
+        "focus": false,
+        "center": false
       }
     ],
     "security": {

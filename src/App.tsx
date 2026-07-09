@@ -4,9 +4,8 @@ import { LockScreen } from "./pages/LockScreen";
 import { SetupWizard } from "./pages/SetupWizard";
 import { Settings } from "./pages/Settings";
 import { DefaultAuthScreen } from "./pages/DefaultAuthScreen";
-import { FloatingLauncher } from "./launcher/FloatingLauncher";
+import { Widget } from "./pages/Widget";
 import { Store } from "@tauri-apps/plugin-store";
-import { getCurrentWindow } from "@tauri-apps/api/window";
 
 let store: Store | null = null;
 
@@ -19,23 +18,12 @@ const initStore = async () => {
 };
 
 function AppContent() {
-  const [page, setPage] = useState<"launcher" | "lock" | "setup" | "settings" | "default-auth">("launcher");
+  const [page, setPage] = useState<"lock" | "setup" | "settings" | "default-auth">("lock");
   const [displayName, setDisplayName] = useState<string>("Saurabh");
-  const [windowLabel, setWindowLabel] = useState<string>("");
 
+  // Load user name on startup
   useEffect(() => {
-    const init = async () => {
-      const currentWindow = getCurrentWindow();
-      const label = currentWindow.label;
-      windowLabel;
-      setWindowLabel(label);
-
-      if (label.startsWith("lock_")) {
-        setPage("lock");
-      } else {
-        setPage("launcher");
-      }
-
+    const loadProfile = async () => {
       await initStore();
       let savedName: string | null = null;
       if (store) {
@@ -53,9 +41,10 @@ function AppContent() {
         setDisplayName(savedName);
       }
     };
-    init();
+    loadProfile();
   }, []);
 
+  // Update display name and save
   const handleUpdateName = async (newName: string) => {
     setDisplayName(newName);
     localStorage.setItem("display_name", newName);
@@ -70,10 +59,7 @@ function AppContent() {
   };
 
   return (
-    <div className={`w-full h-full ${page === "launcher" ? "flex items-center justify-center" : ""} ${page !== "launcher" ? "app-background" : ""}`}>
-      {page === "launcher" && (
-        <FloatingLauncher />
-      )}
+    <div className="w-full h-full">
       {page === "lock" && (
         <LockScreen
           displayName={displayName}
@@ -90,7 +76,7 @@ function AppContent() {
         <SetupWizard
           onComplete={async (name) => {
             await handleUpdateName(name);
-            setPage("launcher");
+            setPage("lock");
             try {
               const { getCurrentWindow } = await import("@tauri-apps/api/window");
               await getCurrentWindow().hide();
@@ -98,7 +84,7 @@ function AppContent() {
               console.error("Failed to hide window on setup complete", e);
             }
           }}
-          onCancel={() => setPage("launcher")}
+          onCancel={() => setPage("lock")}
         />
       )}
       {page === "settings" && (
@@ -106,7 +92,7 @@ function AppContent() {
           displayName={displayName}
           onChangeName={handleUpdateName}
           onClose={async () => {
-            setPage("launcher");
+            setPage("lock");
             try {
               const { getCurrentWindow } = await import("@tauri-apps/api/window");
               await getCurrentWindow().hide();
@@ -121,6 +107,12 @@ function AppContent() {
 }
 
 export default function App() {
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get("page") === "widget") {
+    document.documentElement.setAttribute("data-window", "widget");
+    return <Widget />;
+  }
+
   return (
     <ThemeProvider>
       <AppContent />

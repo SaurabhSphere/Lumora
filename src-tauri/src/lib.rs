@@ -67,6 +67,22 @@ pub fn run() {
                 })
                 .build(app)?;
 
+            if let Some(widget_win) = app.get_webview_window("widget") {
+                #[cfg(target_os = "windows")]
+                {
+                    use windows::Win32::UI::WindowsAndMessaging::{SetWindowDisplayAffinity, WDA_EXCLUDEFROMCAPTURE};
+                    if let Ok(hwnd) = widget_win.hwnd() {
+                        unsafe {
+                            let _ = SetWindowDisplayAffinity(
+                                windows::Win32::Foundation::HWND(hwnd.0 as _),
+                                WDA_EXCLUDEFROMCAPTURE
+                            );
+                        }
+                    }
+                }
+                let _ = widget_win.show();
+            }
+
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -86,7 +102,7 @@ pub fn run() {
             commands::windows_hello::verify_biometric,
             commands::autolock::start_idle_monitor,
             commands::autolock::lock_workstation,
-            commands::window::simulate_lock_shortcut
+            commands::widget::simulate_lock_shortcut
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

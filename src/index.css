@@ -380,15 +380,9 @@ html, body, #root {
   width: 100vw;
   height: 100vh;
   overflow: hidden;
-  background-color: transparent;
+  background-color: var(--bg-color);
   color: var(--text-primary-color);
   font-family: var(--font-sans);
-}
-
-.app-background {
-  background-color: var(--bg-color);
-  width: 100vw;
-  height: 100vh;
   transition: background-color 0.5s ease, color 0.5s ease;
 }
 

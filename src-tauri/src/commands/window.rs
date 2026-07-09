@@ -1,5 +1,5 @@
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
-use enigo::{Enigo, Key, KeyboardControllable};
+
 #[cfg(target_os = "windows")]
 fn prevent_system_sleep(prevent: bool) {
     use windows::Win32::System::Power::{
@@ -53,6 +53,7 @@ pub fn lock_app(app: AppHandle) -> Result<(), String> {
         .decorations(false)
         .always_on_top(true)
         .fullscreen(true)
+        .skip_taskbar(true)
         .position(pos.x as f64, pos.y as f64)
         .inner_size(size.width as f64, size.height as f64);
 
@@ -61,6 +62,13 @@ pub fn lock_app(app: AppHandle) -> Result<(), String> {
         // Hide decorations/shadows if supported
         let _ = window.set_fullscreen(true);
         let _ = window.set_always_on_top(true);
+    }
+    
+    // Install low-level keyboard hook to block system shortcuts
+    super::keyboard_hook::install_hook();
+
+    if let Some(widget_win) = app.get_webview_window("widget") {
+        let _ = widget_win.hide();
     }
 
     #[cfg(target_os = "windows")]
@@ -79,19 +87,15 @@ pub fn unlock_app(app: AppHandle) -> Result<(), String> {
         }
     }
 
+    // Remove the low-level keyboard hook
+    super::keyboard_hook::uninstall_hook();
+
+    if let Some(widget_win) = app.get_webview_window("widget") {
+        let _ = widget_win.show();
+    }
+
     #[cfg(target_os = "windows")]
     prevent_system_sleep(false);
     
-    Ok(())
-}
-
-#[tauri::command]
-pub fn simulate_lock_shortcut() -> Result<(), String> {
-    let mut enigo = Enigo::new();
-    enigo.key_down(Key::Control);
-    enigo.key_down(Key::Alt);
-    enigo.key_click(Key::Layout('l'));
-    enigo.key_up(Key::Alt);
-    enigo.key_up(Key::Control);
     Ok(())
 }

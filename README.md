@@ -10,12 +10,12 @@ Lumora provides a beautiful, immersive, and customizable "pseudo lock screen" ov
 
 * **Aesthetic Flip Clock**: Retro Fliqlo-inspired flip clock animations using 3D CSS transforms running smoothly at 60fps.
 * **Global Activation Hotkey**: Press `Ctrl + Alt + L` from anywhere to trigger the overlay instantly.
-* **Secure Authentication**: PIN or Password lock modes backed by **Argon2id** password hashing and **AES-256-GCM** local database encryption.
-* **Emergency Recovery**: Verification questions combined with emergency recovery codes (`XXXX-XXXX-XXXX-XXXX`) for password recovery.
-* **Glanceable Widgets**: Real-time system battery status, network connectivity indicators, weather forecast, calendar events tracker, active music controller, and daily inspirational quotes.
-* **Ambient Themes**: Choose from Fliqlo Classic, OLED Dark, Retro Beige, Minimal White, Cyberpunk Neon, and Apple TV Ambient (with floating liquid gradient blobs).
+* **Draggable Lock Button**: Interactive and easy to use draggable lock button to unlock the screen.
+* **New Themes**: Choose from multiple aesthetic themes to customize your experience.
+* **Clock Settings**: Customize your clock appearance and behavior.
+* **Startup Integration**: Add the program to Windows startup to run automatically.
+* **Secure Authentication**: Simple password lock mode (Default password is `123456`).
 * **Multi-Monitor Support**: Spawns lock screen overlays across all connected displays.
-* **Windows Hello Integration**: Lock screen unlocks instantly with face or fingerprint consent verifiers.
 
 ---
 
@@ -26,9 +26,8 @@ Lumora provides a beautiful, immersive, and customizable "pseudo lock screen" ov
 │      React Frontend      │
 │                          │
 │ • Flip Clock UI          │
-│ • Themes                 │
+│ • Themes & Settings      │
 │ • Setup Onboarding       │
-│ • Glanceable Widgets     │
 └────────────┬─────────────┘
              │
              ▼ (Tauri Commands)
@@ -37,17 +36,8 @@ Lumora provides a beautiful, immersive, and customizable "pseudo lock screen" ov
 │                          │
 │ • Global Hotkeys         │
 │ • Window Management      │
-│ • Argon2 Hashing         │
-│ • Screen Capture         │
+│ • Startup Integration    │
 └────────────┬─────────────┘
-             │
-             ▼ (Win32 FFI)
-┌──────────────────────────┐
-│       Windows APIs       │
-│                          │
-│ • LockWorkStation()      │
-│ • UserConsentVerifier    │
-└──────────────────────────┘
 ```
 
 ---
@@ -56,8 +46,6 @@ Lumora provides a beautiful, immersive, and customizable "pseudo lock screen" ov
 
 - **Frontend**: React 19, TypeScript, TailwindCSS v4, Motion (Framer Motion)
 - **Desktop Runtime**: Tauri v2, Rust
-- **Storage**: SQLite via `tauri-plugin-sql`
-- **Security**: Pure Rust `argon2` (Argon2id standard) & `aes-gcm` (AES-256-GCM)
 
 ---
 
